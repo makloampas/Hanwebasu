@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Payment Store</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    :root {
+      --bg: #03092b;
+      --bg2: #07113f;
+      --card: rgba(255,255,255,0.08);
+      --card2: #f3f3f3;
+      --text: #ffffff;
+      --muted: #b9c0e0;
+      --accent: #ffd23f;
+      --accent2: #1ad1ff;
+      --shadow: 0 10px 30px rgba(0,0,0,0.35);
+      --radius: 24px;
+    }
+
+    body {
+      background: linear-gradient(180deg, #020722 0%, #03092b 30%, #040d38 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+      background: radial-gradient(circle at top right, rgba(47,83,255,.18), transparent 28%), var(--bg);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 18px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: linear-gradient(180deg, rgba(3,9,43,.96) 70%, rgba(3,9,43,0));
+      backdrop-filter: blur(8px);
+    }
+
+    .icon-btn {
+      width: 46px;
+      height: 46px;
+      border: none;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-size: 22px;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+    }
+
+    .brand {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .flag-btn {
+      min-width: 52px;
+      padding: 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 22px;
+    }
+
+    .content {
+      padding: 8px 18px 40px;
+    }
+
+    .profile {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-top: 6px;
+    }
+
+    .avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid rgba(255,255,255,0.18);
+      flex-shrink: 0;
+      background: rgba(255,255,255,0.08);
+    }
+
+    .avatar img,
+    .banner img,
+    .payment-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-info h1 {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .status {
+      color: var(--muted);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status::before {
+      content: "";
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #19df7c;
+      box-shadow: 0 0 12px #19df7c;
+    }
+
+    .socials {
+      display: flex;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .social-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.08);
+      color: white;
+      font-size: 20px;
+      border: none;
+      cursor: pointer;
+    }
+
+    .banner {
+      margin-top: 22px;
+      height: 190px;
+      border-radius: 28px;
+      overflow: hidden;
+      background: linear-gradient(135deg, #ffd432, #ffb700);
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+
+    .banner .placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #232323;
+      text-align: center;
+      padding: 16px;
+      font-weight: 800;
+      letter-spacing: .5px;
+    }
+
+    .banner .placeholder small {
+      margin-top: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: .85;
+    }
+
+    .info-bar {
+      margin-top: 18px;
+      background: rgba(24, 38, 103, 0.95);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #dbe2ff;
+      min-height: 54px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 14px;
+      font-size: 14px;
+    }
+
+    .section-title {
+      margin: 26px 0 16px;
+      font-size: 14px;
+      letter-spacing: .8px;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .qris-card {
+      background: rgba(255,255,255,0.08);
+      border-radius: 28px;
+      padding: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .scan-box {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: rgba(255,255,255,0.08);
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      flex-shrink: 0;
+    }
+
+    .qris-text h3 {
+      font-size: 16px;
+      margin-bottom: 6px;
+    }
+
+    .qris-text p {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .payment-grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .pay-card {
+      background: #f4f4f6;
+      color: #111827;
+      border-radius: 28px;
+      padding: 20px;
+      min-height: 190px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: .2s ease;
+    }
+
+    .pay-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255,210,63,.65);
+    }
+
+    .pay-card::after {
+      content: "";
+      position: absolute;
+      top: -20px;
+      right: -20px;
+      width: 110px;
+      height: 110px;
+      background: rgba(0,0,0,0.03);
+      border-radius: 50%;
+    }
+
+    .payment-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: white;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      margin-bottom: 38px;
+    }
+
+    .payment-logo span {
+      font-size: 11px;
+      color: #6b7280;
+      text-align: center;
+      padding: 6px;
+    }
+
+    .pay-name {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .pay-type,
+    .pay-number {
+      color: #4b5563;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .action-stack {
+      display: grid;
+      gap: 14px;
+      margin-top: 26px;
+    }
+
+    .primary-btn,
+    .ghost-btn {
+      width: 100%;
+      border: none;
+      border-radius: 18px;
+      padding: 16px 18px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--accent), #ffba08);
+      color: #161616;
+      box-shadow: var(--shadow);
+    }
+
+    .ghost-btn {
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .cs-panel {
+      margin-top: 26px;
+      background: rgba(255,255,255,0.08);
+      border-radius: 28px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .cs-panel h3 {
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .cs-panel p {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 16px;
+    }
+
+    .input,
+    .textarea {
+      width: 100%;
+      border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(0,0,0,0.18);
+      color: white;
+      border-radius: 16px;
+      padding: 14px 15px;
+      outline: none;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .help-text {
+      font-size: 12px;
+      color: #a8b1d7;
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0d132f;
+      color: white;
+      border: 1px solid rgba(255,255,255,.1);
+      padding: 14px 18px;
+      border-radius: 16px;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: .25s ease;
+      z-index: 60;
+      box-shadow: var(--shadow);
+      max-width: calc(100% - 30px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      opacity: 0;
+      visibility: hidden;
+      transition: .25s ease;
+      z-index: 40;
+    }
+
+    .drawer-overlay.show {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .drawer {
+      position: fixed;
+      left: -100%;
+      top: 0;
+      width: 82%;
+      max-width: 350px;
+      height: 100vh;
+      background: linear-gradient(180deg, #03092b 0%, #040d38 100%);
+      z-index: 50;
+      transition: .28s ease;
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .drawer.open {
+      left: 0;
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .drawer-title {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    .nav-list {
+      display: grid;
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px;
+      border-radius: 18px;
+      background: rgba(255,255,255,0.06);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 70;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      background: #0a123d;
+      border-radius: 24px;
+      padding: 18px;
+      color: white;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      border: none;
+      background: rgba(255,255,255,0.08);
+      color: white;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .qr-box {
+      width: 100%;
+      aspect-ratio: 1/1;
+      background: rgba(255,255,255,0.08);
+      border-radius: 18px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+    }
+
+    .qr-box span {
+      color: #b8c1eb;
+      font-size: 14px;
+      text-align: center;
+      padding: 16px;
+      line-height: 1.5;
+    }
+
+    .qr-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: white;
+    }
+
+    .copy-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .copy-input {
+      flex: 1;
+      background: rgba(255,255,255,0.08);
+      color: white;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 14px;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 0 16px;
+      background: var(--accent);
+      color: #171717;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 360px) {
+      .payment-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .qris-card {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <button class="icon-btn" id="menuBtn">☰</button>
+      <div class="brand" id="brandName">NAMA STORE</div>
+      <button class="icon-btn flag-btn">🇮🇩</button>
+    </div>
+
+    <div class="content">
+      <div class="profile">
+        <div class="avatar">
+          <img id="avatarImg" src="" alt="Avatar store" onerror="this.style.display='none'; this.parentNode.innerHTML='<div style=\'width:100%;height:100%;display:grid;place-items:center;color:#cfd7ff;font-size:12px;text-align:center;padding:8px;\'>Isi URL foto profil</div>'" />
+        </div>
+        <div class="profile-info">
+          <h1 id="storeTitle">NAMA STORE</h1>
+          <div class="status">Online &amp; Verified</div>
+          <div class="socials">
+            <a class="social-btn" href="#" id="instagramBtn"></a>
+            <a class="social-btn" href="#" id="telegramBtn"></a>
+            <a class="social-btn" href="#" id="linkedinBtn"></a>
+          </div>
+        </div>
+      </div>
+
+      <div class="banner">
+        <img id="bannerImg" src="" alt="Banner" onerror="this.style.display='none'" />
+        <div class="placeholder" id="bannerPlaceholder">
+          <div style="font-size: 32px;">WELCOME</div>
+          <div style="font-size: 16px; margin-top: 6px;">TO MY STORE</div>
+          <small>Kosongkan dulu URL banner .jpg/.png, nanti kamu isi sendiri.</small>
+        </div>
+      </div>
+
+      <div class="info-bar">
+        <span></span>
+        <marquee behavior="scroll" direction="left" scrollamount="4" id="runningText">Pembayaran aman, cepat, dan siap diproses</marquee>
+      </div>
+
+      <div class="section-title">METODE PEMBAYARAN</div>
+
+      <div class="qris-card" onclick="openQrisModal()">
+        <div class="scan-box">⌁</div>
+        <div class="qris-text">
+          <h3>Scan QRIS</h3>
+          <p>Instant Payment</p>
+        </div>
+      </div>
+
+      <div class="payment-grid">
+        <div class="pay-card" onclick="openPaymentModal('DANA', danaNumber, danaImage)">
+          <div class="payment-logo">
+            <img id="danaLogo" src="" alt="DANA" onerror="this.style.display='none'; this.parentNode.innerHTML='<span>Logo DANA</span>'" />
+          </div>
+          <div class="pay-name">DANA</div>
+          <div class="pay-type">E-Wallet</div>
+          <div class="pay-number" id="danaPreview">Nomor kosong</div>
+        </div>
+
+        <div class="pay-card" onclick="openPaymentModal('GOPAY', shopeeNumber, shopeeImage)">
+          <div class="payment-logo">
+            <img id="shopeeLogo" src="" alt="GOPAY" onerror="this.style.display='none'; this.parentNode.innerHTML='<span>Logo ShopeePay</span>'" />
+          </div>
+          <div class="pay-name">GOPAY</div>
+          <div class="pay-type">E-Wallet</div>
+          <div class="pay-number" id="shopeePreview">Nomor kosong</div>
+        </div>
+
+        <div class="pay-card" onclick="openPaymentModal('SEA BANK', ovoNumber, ovoImage)">
+          <div class="payment-logo">
+            <img id="ovoLogo" src="" alt="SEA BANK" onerror="this.style.display='none'; this.parentNode.innerHTML='<span>Logo SEA BANK</span>'" />
+          </div>
+          <div class="pay-name">SEA BANK</div>
+          <div class="pay-type">E-Wallet</div>
+          <div class="pay-number" id="ovoPreview">Nomor kosong</div>
+        </div>
+
+        <div class="pay-card" onclick="openPaymentModal('Bank Transfer', bankNumber, bankImage)">
+          <div class="payment-logo">
+            <img id="bankLogo" src="" alt="Bank Transfer" onerror="this.style.display='none'; this.parentNode.innerHTML='<span>Logo Bank</span>'" />
+          </div>
+          <div class="pay-name">BANK JAGO</div>
+          <div class="pay-type">Transfer</div>
+          <div class="pay-number" id="bankPreview">Rekening kosong</div>
+        </div>
+      </div>
+
+      <div class="action-stack">
+        <a class="primary-btn" id="joinChannelBtn" href="#" target="_blank">Join Saluran</a>
+        <button class="ghost-btn" onclick="scrollToCs()">Hubungi Customer Service</button>
+      </div>
+
+      <div class="cs-panel" id="csPanel">
+        <h3>Customer Service</h3>
+        <p>
+          Tulis isi Pesan keluhan mu Disini 
+          <b>pesan mu Akan tersampaikan ke owner ✅</b>, Terimakasih Telah berkunjung ke web Payment hannh
+        </p>
+
+        <input class="input" id="csName" type="text" placeholder="Nama customer" />
+        <input class="input" id="csContact" type="text" placeholder="Nomor / username customer" />
+        <textarea class="textarea" id="csMessage" placeholder="Tulis laporan / pesan customer di sini..."></textarea>
+        <button class="primary-btn" id="sendCsBtn">Kirim ke Owner</button>
+        <div class="help-text">
+          © COPYRIGHT HANNH
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+  <aside class="drawer" id="drawer">
+    <div class="drawer-head">
+      <div class="drawer-title">Menu</div>
+      <button class="close-btn" onclick="closeDrawer()">✕</button>
+    </div>
+
+    <div class="nav-list">
+      <div class="nav-item" onclick="scrollToTopAndClose()">🏠 <span>Beranda</span></div>
+      <div class="nav-item" onclick="scrollToPaymentAndClose()">💳 <span>PEMBAYARAN</span></div>
+      <div class="nav-item" onclick="scrollToCsAndClose()">🔔 <span>Customer Service</span></div>
+    </div>
+  </aside>
+
+  <div class="modal" id="paymentModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title" id="paymentModalTitle">Detail Payment</div>
+        <button class="close-btn" onclick="closePaymentModal()">✕</button>
+      </div>
+      <div class="qr-box" id="paymentImageBox">
+        <span>ANONG</span>
+      </div>
+      <div class="copy-row">
+        <input class="copy-input" id="paymentNumberInput" readonly value="" />
+        <button class="mini-btn" onclick="copyPaymentNumber()">Copy</button>
+      </div>
+      <div class="small-note">MORWAN/ANONG</div>
+    </div>
+  </div>
+
+  <div class="modal" id="qrisModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div class="modal-title">QRIS Payment</div>
+        <button class="close-btn" onclick="closeQrisModal()">✕</button>
+      </div>
+      <div class="qr-box" id="qrisBox">
+        <span>ANONG</span>
+      </div>
+      <div class="small-note">Klik scan QRIS di halaman utama untuk buka popup ini.</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* =========================================================
+       KONFIGURASI UTAMA
+       Semua bagian yang kamu mau kosongin sudah disiapkan di sini.
+       Tinggal isi sendiri nanti.
+    ========================================================= */
+
+    const config = {
+      brandName: 'HANNH STORE',
+      storeTitle: 'HANNH PAYMENT',
+      runningText: 'Pembayaran aman, cepat, dan siap diproses.',
+
+      // URL gambar profil store
+      avatarUrl: 'https://gangalink.vercel.app/i/f51waj86.jpg',
+
+      // URL banner .jpg/.png
+      bannerUrl: 'https://gangalink.vercel.app/i/geqvk9dq.jpg',
+
+      // URL sosmed
+      instagramUrl: 't.me//Lixxisheree2',
+      telegramUrl: '',
+      linkedinUrl: '',
+
+      // Tombol join saluran WhatsApp
+      whatsappChannelUrl: 'https://whatsapp.com/channel/0029VbC85pG8KMqmreweDt37',
+
+      // QRIS
+      qrisImageUrl: 'https://gangalink.vercel.app/i/2ahcscqr.jpg',
+
+      // TELEGRAM BOT UNTUK CUSTOMER SERVICE
+      telegramBotToken: '8609955413:AAGffYHviLk1G3qG58qiMDeNJ32Ry1MWOyw',
+      telegramChatId: '6863346365'
+    };
+
+    /* =========================================================
+       DATA PAYMENT
+       Kosongin dulu sesuai permintaan kamu.
+    ========================================================= */
+
+    const danaNumber = '085788057961';
+    const shopeeNumber = '085788057961';
+    const ovoNumber = '901894179077';
+    const bankNumber = '501668813942';
+
+    const danaImage = 'https://gangalink.vercel.app/i/z5kem6i9.jpg';
+    const shopeeImage = 'https://gangalink.vercel.app/i/ecockqu0.jpg';
+    const ovoImage = 'https://gangalink.vercel.app/i/zpt9udco.jpg';
+    const bankImage = 'https://gangalink.vercel.app/i/du0catew.jpg';
+
+    const danaLogoUrl = 'https://gangalink.vercel.app/i/z5kem6i9.jpg';
+    const shopeeLogoUrl = 'https://gangalink.vercel.app/i/ecockqu0.jpg';
+    const ovoLogoUrl = 'https://gangalink.vercel.app/i/zpt9udco.jpg';
+    const bankLogoUrl = 'https://gangalink.vercel.app/i/du0catew.jpg';
+
+    /* ========================================================= */
+
+    const brandName = document.getElementById('brandName');
+    const storeTitle = document.getElementById('storeTitle');
+    const runningText = document.getElementById('runningText');
+    const avatarImg = document.getElementById('avatarImg');
+    const bannerImg = document.getElementById('bannerImg');
+    const bannerPlaceholder = document.getElementById('bannerPlaceholder');
+    const instagramBtn = document.getElementById('instagramBtn');
+    const telegramBtn = document.getElementById('telegramBtn');
+    const linkedinBtn = document.getElementById('linkedinBtn');
+    const joinChannelBtn = document.getElementById('joinChannelBtn');
+
+    const danaLogo = document.getElementById('danaLogo');
+    const shopeeLogo = document.getElementById('shopeeLogo');
+    const ovoLogo = document.getElementById('ovoLogo');
+    const bankLogo = document.getElementById('bankLogo');
+
+    const danaPreview = document.getElementById('danaPreview');
+    const shopeePreview = document.getElementById('shopeePreview');
+    const ovoPreview = document.getElementById('ovoPreview');
+    const bankPreview = document.getElementById('bankPreview');
+
+    const toast = document.getElementById('toast');
+
+    brandName.textContent = config.brandName || 'NAMA STORE';
+    storeTitle.textContent = config.storeTitle || 'NAMA STORE';
+    runningText.textContent = config.runningText || 'Pembayaran aman, cepat, dan siap diproses.';
+
+    if (config.avatarUrl) avatarImg.src = config.avatarUrl;
+    if (config.bannerUrl) {
+      bannerImg.src = config.bannerUrl;
+      bannerPlaceholder.style.display = 'none';
+    }
+
+    instagramBtn.href = config.instagramUrl || '#';
+    telegramBtn.href = config.telegramUrl || '#';
+    linkedinBtn.href = config.linkedinUrl || '#';
+    joinChannelBtn.href = config.whatsappChannelUrl || '#';
+
+    if (danaLogoUrl) danaLogo.src = danaLogoUrl;
+    if (shopeeLogoUrl) shopeeLogo.src = shopeeLogoUrl;
+    if (ovoLogoUrl) ovoLogo.src = ovoLogoUrl;
+    if (bankLogoUrl) bankLogo.src = bankLogoUrl;
+
+    danaPreview.textContent = danaNumber || 'Nomor kosong';
+    shopeePreview.textContent = shopeeNumber || 'Nomor kosong';
+    ovoPreview.textContent = ovoNumber || 'Nomor kosong';
+    bankPreview.textContent = bankNumber || 'Rekening kosong';
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2400);
+    }
+
+    function scrollToCs() {
+      document.getElementById('csPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function openDrawer() {
+      document.getElementById('drawer').classList.add('open');
+      document.getElementById('drawerOverlay').classList.add('show');
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawer').classList.remove('open');
+      document.getElementById('drawerOverlay').classList.remove('show');
+    }
+
+    function scrollToTopAndClose() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      closeDrawer();
+    }
+
+    function scrollToPaymentAndClose() {
+      document.querySelector('.section-title').scrollIntoView({ behavior: 'smooth' });
+      closeDrawer();
+    }
+
+    function scrollToCsAndClose() {
+      scrollToCs();
+      closeDrawer();
+    }
+
+    document.getElementById('menuBtn').addEventListener('click', openDrawer);
+
+    let currentPaymentNumber = '';
+
+    function openPaymentModal(title, number, imageUrl) {
+      document.getElementById('paymentModalTitle').textContent = title;
+      document.getElementById('paymentNumberInput').value = number || '';
+
+      const box = document.getElementById('paymentImageBox');
+      if (imageUrl) {
+        box.innerHTML = `<img src="${imageUrl}" alt="${title}">`;
+      } else {
+        box.innerHTML = '<span>HANNH PAYMENT</span>';
+      }
+
+      currentPaymentNumber = number || '';
+      document.getElementById('paymentModal').classList.add('show');
+    }
+
+    function closePaymentModal() {
+      document.getElementById('paymentModal').classList.remove('show');
+    }
+
+    function copyPaymentNumber() {
+      if (!currentPaymentNumber) {
+        showToast('Nomor payment masih kosong.');
+        return;
+      }
+
+      navigator.clipboard.writeText(currentPaymentNumber)
+        .then(() => showToast('Nomor payment berhasil disalin ✅'))
+        .catch(() => showToast('Gagal copy nomor.'));
+    }
+
+    function openQrisModal() {
+      const qrisBox = document.getElementById('qrisBox');
+      if (config.qrisImageUrl) {
+        qrisBox.innerHTML = `<img src="${config.qrisImageUrl}" alt="QRIS">`;
+      } else {
+        qrisBox.innerHTML = '<span>HANNH PAYMENT</span>';
+      }
+      document.getElementById('qrisModal').classList.add('show');
+    }
+
+    function closeQrisModal() {
+      document.getElementById('qrisModal').classList.remove('show');
+    }
+
+    async function sendToTelegramOwner(text) {
+      const token = config.telegramBotToken.trim();
+      const chatId = config.telegramChatId.trim();
+
+      if (!token || !chatId) {
+        throw new Error('Token bot Telegram atau chat ID owner masih kosong.');
+      }
+
+      const url = `https://api.telegram.org/bot${token}/sendMessage`;
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text,
+          parse_mode: 'HTML'
+        })
+      });
+
+      const result = await response.json();
+      if (!result.ok) {
+        throw new Error(result.description || 'Gagal kirim pesan ke owner.');
+      }
+
+      return result;
+    }
+
+    document.getElementById('sendCsBtn').addEventListener('click', async () => {
+      const name = document.getElementById('csName').value.trim();
+      const contact = document.getElementById('csContact').value.trim();
+      const message = document.getElementById('csMessage').value.trim();
+
+      if (!name || !contact || !message) {
+        showToast('Lengkapi nama, kontak, dan pesan dulu.');
+        return;
+      }
+
+      const sendBtn = document.getElementById('sendCsBtn');
+      sendBtn.disabled = true;
+      sendBtn.textContent = 'Mengirim...';
+
+      const reportText = [
+        '<b>LAPORAN CUSTOMER SERVICE MASUK</b>',
+        '',
+        `<b>Nama:</b> ${escapeHtml(name)}`,
+        `<b>Kontak:</b> ${escapeHtml(contact)}`,
+        `<b>Pesan:</b>`,
+        escapeHtml(message)
+      ].join('\n');
+
+      try {
+        await sendToTelegramOwner(reportText);
+        showToast('pesan mu terkirim ke owner ✅');
+        document.getElementById('csName').value = '';
+        document.getElementById('csContact').value = '';
+        document.getElementById('csMessage').value = '';
+      } catch (error) {
+        console.error(error);
+        showToast(error.message || 'Gagal mengirim pesan.');
+      } finally {
+        sendBtn.disabled = false;
+        sendBtn.textContent = 'Kirim ke Owner';
+      }
+    });
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    window.addEventListener('click', (e) => {
+      if (e.target.id === 'paymentModal') closePaymentModal();
+      if (e.target.id === 'qrisModal') closeQrisModal();
+    });
+  </script>
+</body>
+</html>
